@@ -3,6 +3,7 @@ When cloning this repo, make sure you also clone the submodule using the `--recu
 ```
 git clone --recursive https://github.com/OpenZWave/openzwave-dotnet-uwp
 ```
+Note that when downloading the .zip file from this repo, you will _not_ get the required sub module. In that case you can download [the dev-branch from openzwave](https://github.com/OpenZWave/open-zwave/tree/Dev) and unzip it in the `open-zwave` folder at the root of this repo.
 
 ### .NET
 To build .NET open `OpenZWaveDotNet.sln`
