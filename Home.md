@@ -2,6 +2,8 @@ Welcome to the openzwave-dotnet-uwp wiki!
 
 For more full examples, check out the sample apps.
 
+Also see [[Compiling-OpenZWave]]
+
 ## Getting Started
 
 ### Installing
