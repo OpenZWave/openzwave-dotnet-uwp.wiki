@@ -61,6 +61,7 @@ var devices = await DeviceInformation.FindAllAsync(serialPortSelector);
 var serialPort = devices.First().Id; //Adjust to pick the right port for your usb stick
 ZWManager.Instance.AddDriver(serialPort); //Add the serial port (you can have multiple!)
 ```
+_**Note**: If you are running on IoT Core, an OpenZWave-to-AllJoyn bridge is installed by default, and might already be using the serial port. If that is the case, stop the OpenZWave-AllJoyn Bridge service first._
 
 ### Listening for devices
 
