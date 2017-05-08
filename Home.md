@@ -65,7 +65,7 @@ ZWManager.Instance.AddDriver(serialPort); //Add the serial port (you can have mu
 ### Listening for devices
 
 ```csharp
-ZWManager.Instance.OnNotification += OnNodeNotification; //Start listening for node events
+ZWManager.Instance.NotificationReceived += OnNodeNotification; //Start listening for node events
 ```
 The rest is in the Notification handler. Every time a node is found, changed, removed etc. 
 an event is reported here, including responses to commands you send. Nodes are identified
@@ -73,8 +73,9 @@ by the HomeID (one per usb controller connected), and by the NodeID. You use the
 to uniquely identify a node on your network, and can then perform operations like changing 
 properties via the ZWManager instance.
 ```csharp
-private void OnNodeNotification(ZWNotification notification)
+private void OnNodeNotification(ZWManager manager, NotificationReceivedEventArgs e)
 {
+    var notification = e.Notification;
     var homeID = notification.HomeId;
     var nodeId = notification.NodeId;
     var type = notification.Type;
