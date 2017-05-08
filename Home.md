@@ -9,7 +9,7 @@ Also see [[Compiling-OpenZWave]]
 ### Installing
 Package can be referenced via NuGet:
 ```
-PM> Install-Package dotMorten.OpenZWave
+PM> Install-Package OpenZWave -Pre
 ```
 Note that .NET applications must be set to compile for x86 and not AnyCPU or x64 (this does not apply to UWP apps which also supports x64 and ARM).
 
