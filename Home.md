@@ -6,7 +6,7 @@ Compiling from scratch? See [[Compiling-OpenZWave]]
 
 ## Getting Started
 
-The API reference can be found here: [https://openzwave.github.io/openzwave-dotnet-uwp/doc/]
+The API reference can be found here: (https://openzwave.github.io/openzwave-dotnet-uwp/doc/)
 
 ### Installing
 Package can be referenced via NuGet:
