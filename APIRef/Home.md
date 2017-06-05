@@ -1,23 +1,88 @@
-# OpenZWave for .NET and Windows Universal
+Welcome to the openzwave-dotnet-uwp wiki!
 
-This is a sample conceptual topic. You can use this as a starting point for adding more conceptual content to your help project.
+For more full examples, check out the sample apps.
 
-
+Compiling from scratch? See [[Compiling-OpenZWave]]
 
 ## Getting Started
 
-To get started, add a documentation source to the project (a Visual Studio solution, project, or assembly and XML comments file). See the **Getting Started** topics in the Sandcastle Help File Builder's help file for more information. The following default items are included in this project:
-&nbsp;<ul><li>
-_ContentLayout.content_ - Use the content layout file to manage the conceptual content in the project and define its layout in the table of contents.</li><li>
-The _.\media_ folder - Place images in this folder that you will reference from conceptual content using `medialLink` or `mediaLinkInline` elements. If you will not have any images in the file, you may remove this folder.</li><li>
-The _.\icons_ folder - This contains a default logo for the help file. You may replace it or remove it and the folder if not wanted. If removed or if you change the file name, update the **Transform Args** project properties page by removing or changing the filename in the `logoFile` transform argument. Note that unlike images referenced from conceptual topics, the logo file should have its **BuildAction** property set to `Content`.</li><li>
-The _.\Content_ folder - Use this to store your conceptual topics. You may name the files and organize them however you like. One suggestion is to lay the files out on disk as you have them in the content layout file as shown in this project but the choice is yours. Files can be added via the Solution Explorer or from within the content layout file editor. Files must appear in the content layout file in order to be compiled into the help file.</li></ul>&nbsp;
-See the **Conceptual Content** topics in the Sandcastle Help File Builder's help file for more information. See the **Sandcastle MAML Guide** for details on Microsoft Assistance Markup Language (MAML) which is used to create these topics.
+### Installing
+Package can be referenced via NuGet:
+```
+PM> Install-Package OpenZWave -Pre
+```
+Note that .NET applications must be set to compile for x86 and not AnyCPU or x64 (this does not apply to UWP apps which also supports x64 and ARM).
 
+### Deploying configuration files
+If using NuGet, ignore this.
 
+It's important that you deploy all the XML configuration files from \open-zwave\config\**\*.* into the /config/ folder of your app. The sample apps uses a `DeployConfigFiles.targets` file to do this (via msbuild) by including this in your project:
+```xml
+  <Import Project="DeployConfigFiles.targets" />
+```
+Note, that if you use the nuget package this will automatically happen, as this .targets file is automatically included.
 
-## See Also
+### Initializing the OpenZWave Library
 
+```csharp
+//Initialize
+ZWMOptions.Instance.Initialize(); //Configure default options
+ZWMOptions.Instance.Lock();       //Options must be locked before using
+ZWManager.Instance.Initialize();  //Start up the manager
+```
 
-#### Other Resources
-<a href="e332b1e2-b3c4-4ab0-bcda-53cf9e70663b">Version History</a><br />
+### Opening a serial port
+#### .NET
+
+```csharp
+var availablePorts = System.IO.Ports.SerialPort.GetPortNames();
+var serialPort = availablePorts.First().Id; //Adjust to pick the right port for your usb stick
+ZWManager.Instance.AddDriver(serialPort); //Add the serial port (you can have multiple!)
+```
+
+#### UWP
+
+In UWP apps you must first enable the Serial Port capability. To do this, you must add the following section to the Capabilities part of the `Package.appxmanifest`:
+```xml
+  <Capabilities>
+    <DeviceCapability Name="serialcommunication">
+      <Device Id="any">
+        <Function Type="name:serialPort" />
+      </Device>
+    </DeviceCapability>
+  </Capabilities>
+```
+
+Next is finding the serial port using the DeviceInformation APIs, and then add the driver
+```csharp
+//Hook up the serial port
+var serialPortSelector = Windows.Devices.SerialCommunication.SerialDevice.GetDeviceSelector();
+var devices = await DeviceInformation.FindAllAsync(serialPortSelector);
+var serialPort = devices.First().Id; //Adjust to pick the right port for your usb stick
+ZWManager.Instance.AddDriver(serialPort); //Add the serial port (you can have multiple!)
+```
+_**Note**: If you are running on IoT Core, an OpenZWave-to-AllJoyn bridge is installed by default, and might already be using the serial port. If that is the case, stop the OpenZWave-AllJoyn Bridge service first._
+
+### Listening for devices
+
+```csharp
+ZWManager.Instance.NotificationReceived += OnNodeNotification; //Start listening for node events
+```
+The rest is in the Notification handler. Every time a node is found, changed, removed etc. 
+an event is reported here, including responses to commands you send. Nodes are identified
+by the HomeID (one per usb controller connected), and by the NodeID. You use these two values 
+to uniquely identify a node on your network, and can then perform operations like changing 
+properties via the ZWManager instance.
+```csharp
+private void OnNodeNotification(ZWManager manager, NotificationReceivedEventArgs e)
+{
+    var notification = e.Notification;
+    var homeID = notification.HomeId;
+    var nodeId = notification.NodeId;
+    var type = notification.Type;
+}
+```
+
+## Sending commands
+
+TODO
